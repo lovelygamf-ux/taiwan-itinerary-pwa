@@ -1,0 +1,22 @@
+{
+  "name": "Taiwan Itinerary 2026",
+  "short_name": "Taiwan 2026",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#050816",
+  "theme_color": "#050816",
+  "orientation": "portrait",
+  "description": "7-day Taiwan hidden-gems itinerary with offline access.",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

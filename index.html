@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#050816">
+
+<!-- iOS Support -->
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+<!-- Register Service Worker -->
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("service-worker.js");
+  });
+}
+</script>
+
+  <meta charset="UTF-8" />
+  <title>Taiwan Hidden Gems Itinerary 2026</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-card: #0f172a;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.16);
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --border-subtle: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: radial-gradient(circle at top, #1f2937 0, #020617 50%, #000 100%);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 640px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 16px 14px 40px;
+    }
+
+    header {
+      margin-bottom: 16px;
+      padding: 14px 16px 12px;
+      border-radius: 18px;
+      border: 1px solid var(--border-subtle);
+      background: linear-gradient(
+          135deg,
+          rgba(34, 197, 94, 0.08),
+          rgba(8, 47, 73, 0.9)
+        );
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      backdrop-filter: blur(16px);
+    }
+
+    header h1 {
+      font-size: 18px;
+      font-weight: 650;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    header h1 span.emoji {
+      font-size: 20px;
+    }
+
+    header p {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .pill {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: var(--text-muted);
+    }
+
+    .pill.accent {
+      background: var(--accent-soft);
+      border-color: rgba(34, 197, 94, 0.8);
+      color: #bbf7d0;
+    }
+
+    .master-link {
+      margin: 8px 0 4px;
+      font-size: 12px;
+    }
+
+    .master-link a {
+      color: #a5b4fc;
+      text-decoration: none;
+    }
+
+    .master-link a:hover {
+      text-decoration: underline;
+    }
+
+    .section-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .day {
+      border-radius: 18px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: radial-gradient(circle at top left, #111827, #020617);
+    }
+
+    .day-header {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .day-header-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .day-title {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .day-title span.badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--text-muted);
+    }
+
+    .day-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chevron {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.9);
+      flex-shrink: 0;
+      transition: transform 0.18s ease;
+    }
+
+    .chevron.open {
+      transform: rotate(90deg);
+    }
+
+    .day-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.24s ease-out;
+      border-top: 1px solid rgba(15, 23, 42, 0.9);
+      background: radial-gradient(circle at top, #020617, #020617 40%, #000 100%);
+    }
+
+    .day-body-inner {
+      padding: 8px 13px 12px;
+    }
+
+    .item {
+      display: flex;
+      gap: 8px;
+      padding: 8px 0;
+    }
+
+    .item-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      width: 62px;
+      flex-shrink: 0;
+      padding-top: 2px;
+    }
+
+    .item-card {
+      flex: 1;
+      padding: 7px 9px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(31, 41, 55, 0.95);
+    }
+
+    .item-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .item-title {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .tag {
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .tag.map {
+      border-color: rgba(34, 197, 94, 0.8);
+      color: #bbf7d0;
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .item-notes {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-bottom: 4px;
+    }
+
+    .item-link {
+      font-size: 11px;
+    }
+
+    .item-link a {
+      color: #a5b4fc;
+      text-decoration: none;
+    }
+
+    .item-link a:hover {
+      text-decoration: underline;
+    }
+
+    .footer-note {
+      margin-top: 14px;
+      font-size: 11px;
+      color: #6b7280;
+      text-align: center;
+    }
+
+    .footer-note strong {
+      color: #e5e7eb;
+      font-weight: 500;
+    }
+  </style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+<h1>🗺️ Taiwan 2026 – Hidden Gems Itinerary</h1>
+<p>June–July, non-mainstream spots, budget-friendly. Arrival 1:00 PM (TPE), return flight 2:00 AM.</p>
+
+<p class="section-label">Master Map</p>
+<a href="https://www.google.com/maps/search/?api=1&query=Taipei" target="_blank">Open all pins →</a>
+</header>
+
+<!-- ========================= -->
+<!--       DAY 1               -->
+<!-- ========================= -->
+
+<section class="day">
+  <div class="day-header">
+    <div class="day-header-main">
+      <div class="day-title">
+        Day 1 – Arrival & Riverside Sunset
+        <span class="badge">Easy / Jetlag-friendly</span>
+      </div>
+      <div class="day-sub">Arrive TPE → Check-in → Dadaocheng & riverside ride</div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+
+  <div class="day-body">
+    <div class="day-body-inner">
+
+      <!-- ARRIVAL -->
+      <div class="item">
+        <div class="item-time">13:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Arrive – Taoyuan Airport (TPE)</div>
+            <span class="tag">Start</span>
+          </div>
+          <div class="item-notes">Clear immigration & baggage.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Taoyuan+International+Airport"
+               target="_blank">📍 Taoyuan Airport</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- MRT -->
+      <div class="item">
+        <div class="item-time">14:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Airport MRT → Taipei Main</div>
+            <span class="tag map">Transit</span>
+          </div>
+          <div class="item-notes">35–40 mins ride.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Taipei+Main+Station"
+               target="_blank">🚉 Taipei Main Station</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHECK-IN -->
+      <div class="item">
+        <div class="item-time">15:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Hotel Check-in</div>
+            <span class="tag">Rest</span>
+          </div>
+          <div class="item-notes">Best areas: Ximending, Taipei Main, Zhongshan.</div>
+        </div>
+      </div>
+
+      <!-- DADAOCHENG -->
+      <div class="item">
+        <div class="item-time">16:30</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">North Dadaocheng Riverside</div>
+            <span class="tag map">Hidden</span>
+          </div>
+          <div class="item-notes">Quiet riverside area, perfect sunset stroll.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Dadaocheng+Riverside+Park"
+               target="_blank">🌅 Dadaocheng Riverside Park</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- DIHUA -->
+      <div class="item">
+        <div class="item-time">18:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">North Dihua Street</div>
+            <span class="tag map">Old town</span>
+          </div>
+          <div class="item-notes">Old shops, tea houses, traditional medicine stores.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Dihua+Street+Taipei"
+               target="_blank">🏮 Dihua Street</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- NINGXIA -->
+      <div class="item">
+        <div class="item-time">19:30</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Dinner – Ningxia Market</div>
+            <span class="tag map">Food</span>
+          </div>
+          <div class="item-notes">Try oyster omelette, taro balls, grilled squid.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Ningxia+Night+Market"
+               target="_blank">🍢 Ningxia Night Market</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- YOUBIKE -->
+      <div class="item">
+        <div class="item-time">21:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">YouBike Riverside Ride</div>
+            <span class="tag map">Chill</span>
+          </div>
+          <div class="item-notes">Very wide safe bike lanes.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=YouBike+Taipei+Riverside"
+               target="_blank">🚲 YouBike Riverside Spot</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ========================= -->
+<!--       DAY 2               -->
+<!-- ========================= -->
+
+<section class="day">
+  <div class="day-header">
+    <div class="day-header-main">
+      <div class="day-title">
+        Day 2 – Temples & Local Markets
+        <span class="badge">Culture</span>
+      </div>
+      <div class="day-sub">Xingtian → Wenchang → Yongchun → Songshan</div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+
+  <div class="day-body">
+    <div class="day-body-inner">
+
+      <!-- XINGTIAN -->
+      <div class="item">
+        <div class="item-time">08:30</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Xingtian Temple</div>
+            <span class="tag map">Temple</span>
+          </div>
+          <div class="item-notes">Famous local prayer hall; peaceful underground area.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Xingtian+Temple"
+               target="_blank">🛕 Xingtian Temple</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- WENCHANG -->
+      <div class="item">
+        <div class="item-time">10:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Wenchang Temple</div>
+            <span class="tag map">Temple</span>
+          </div>
+          <div class="item-notes">Students pray here for exam luck.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Wenchang+Temple+Taipei"
+               target="_blank">📚 Wenchang Temple</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- YONGCHUN -->
+      <div class="item">
+        <div class="item-time">11:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Yongchun Market</div>
+            <span class="tag map">Local</span>
+          </div>
+          <div class="item-notes">Cheap dumplings, soy milk, noodles.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Yongchun+Market+Taipei"
+               target="_blank">🥟 Yongchun Market</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- LUNCH -->
+      <div class="item">
+        <div class="item-time">13:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Local Lunch</div>
+            <span class="tag">Food</span>
+          </div>
+          <div class="item-notes">Eat around Yongchun or Songshan area.</div>
+        </div>
+      </div>
+
+      <!-- SONGSHAN RIVERSIDE -->
+      <div class="item">
+        <div class="item-time">14:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Songshan Riverside Park</div>
+            <span class="tag map">Riverside</span>
+          </div>
+          <div class="item-notes">Good shade, wide bike lanes, very few tourists.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Songshan+Riverside+Park"
+               target="_blank">🌿 Songshan Riverside Park</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ZHONGXIAO -->
+      <div class="item">
+        <div class="item-time">19:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Zhongxiao Dunhua Back Alleys</div>
+            <span class="tag map">Food & Bars</span>
+          </div>
+          <div class="item-notes">Hidden izakayas, ramen shops, boutiques.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Zhongxiao+Dunhua"
+               target="_blank">🍜 Zhongxiao Dunhua</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ========================= -->
+<!--       DAY 3               -->
+<!-- ========================= -->
+
+<section class="day">
+  <div class="day-header">
+    <div class="day-header-main">
+      <div class="day-title">
+        Day 3 – Indoor Culture (Rain / Heat Day)
+        <span class="badge">Weather-proof</span>
+      </div>
+      <div class="day-sub">Museums → Brewery → Film House</div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+
+  <div class="day-body">
+    <div class="day-body-inner">
+
+      <!-- LITERATURE BASE -->
+      <div class="item">
+        <div class="item-time">09:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Taiwan Literature Base</div>
+            <span class="tag map">Culture</span>
+          </div>
+          <div class="item-notes">Japanese-era wooden buildings, quiet garden.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Taiwan+Literature+Base"
+               target="_blank">📚 Literature Base</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- CULTURAL MUSEUM -->
+      <div class="item">
+        <div class="item-time">11:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">New Cultural Movement Museum</div>
+            <span class="tag map">Museum</span>
+          </div>
+          <div class="item-notes">Exhibits about Taiwan’s cultural evolution.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=New+Cultural+Movement+Museum"
+               target="_blank">🏛️ Cultural Movement Museum</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- LUNCH -->
+      <div class="item">
+        <div class="item-time">13:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Lunch – Local shop</div>
+            <span class="tag">Food</span>
+          </div>
+          <div class="item-notes">Nearby area has many budget eateries.</div>
+        </div>
+      </div>
+
+      <!-- BREWERY -->
+      <div class="item">
+        <div class="item-time">14:30</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Taipei Brewery (Old Brick Zone)</div>
+            <span class="tag map">Photo spot</span>
+          </div>
+          <div class="item-notes">Old brick factory structures; good photo angles.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Taipei+Brewery"
+               target="_blank">🍺 Taipei Brewery</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILM HOUSE -->
+      <div class="item">
+        <div class="item-time">16:30</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Taipei Film House</div>
+            <span class="tag map">Cinema</span>
+          </div>
+          <div class="item-notes">Indie film screenings, artsy building.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Taipei+Film+House"
+               target="_blank">🎬 Taipei Film House</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- DINNER -->
+      <div class="item">
+        <div class="item-time">19:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Dinner – Zhongshan Area</div>
+            <span class="tag map">Food</span>
+          </div>
+          <div class="item-notes">Hotpot, ramen, casual dining.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Zhongshan+Taipei"
+               target="_blank">🍲 Zhongshan</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ========================= -->
+<!--       DAY 4               -->
+<!-- ========================= -->
+
+<section class="day">
+  <div class="day-header">
+    <div class="day-header-main">
+      <div class="day-title">
+        Day 4 – North Coast Hidden Gems
+        <span class="badge">Coastal</span>
+      </div>
+      <div class="day-sub">Tamsui → Bull Horn Road → Shimen → Qianshui Bay</div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+
+  <div class="day-body">
+    <div class="day-body-inner">
+
+      <!-- MRT TO TAMSUI -->
+      <div class="item">
+        <div class="item-time">08:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">MRT to Tamsui</div>
+            <span class="tag map">Transit</span>
+          </div>
+          <div class="item-notes">Ride Red Line to Tamsui, then transfer to bus.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Tamsui+MRT+Station"
+               target="_blank">🚉 Tamsui MRT Station</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- BULL HORN ROAD -->
+      <div class="item">
+        <div class="item-time">09:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Bull Horn Road Coastline</div>
+            <span class="tag map">Hidden</span>
+          </div>
+          <div class="item-notes">Remote, scenic ocean walk with few tourists.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Bull+Horn+Road+Taiwan"
+               target="_blank">🌊 Bull Horn Road</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- SHIMEN WEDDING PLAZA -->
+      <div class="item">
+        <div class="item-time">11:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Shimen Wedding Plaza</div>
+            <span class="tag map">Photo</span>
+          </div>
+          <div class="item-notes">White coastal structures; quiet on weekdays.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Shimen+Wedding+Plaza"
+               target="_blank">💍 Shimen Wedding Plaza</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEAFOOD LUNCH -->
+      <div class="item">
+        <div class="item-time">12:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Local Seafood Lunch</div>
+            <span class="tag map">Food</span>
+          </div>
+          <div class="item-notes">Small, fresh-catch seafood stalls around Shimen.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Shimen+Seafood+Taiwan"
+               target="_blank">🐟 Seafood Area</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- QIANSHUI BAY -->
+      <div class="item">
+        <div class="item-time">14:30</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Qianshui Bay Boardwalk</div>
+            <span class="tag map">Beach</span>
+          </div>
+          <div class="item-notes">Local beach with cafés and chill vibe.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Qianshui+Bay"
+               target="_blank">🏖️ Qianshui Bay</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAMSUI SUNSET -->
+      <div class="item">
+        <div class="item-time">17:30</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Tamsui Riverside Sunset</div>
+            <span class="tag map">Sunset</span>
+          </div>
+          <div class="item-notes">Skip the crowd; walk further north for peaceful views.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Tamsui+Riverside+Park"
+               target="_blank">🌇 Tamsui Riverside</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ========================= -->
+<!--       DAY 5               -->
+<!-- ========================= -->
+
+<section class="day">
+  <div class="day-header">
+    <div class="day-header-main">
+      <div class="day-title">
+        Day 5 – Taoyuan Hidden Nature
+        <span class="badge">Nature</span>
+      </div>
+      <div class="day-sub">Hutou Mountain → Daxi → Cihu Park</div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+
+  <div class="day-body">
+    <div class="day-body-inner">
+
+      <!-- HUTOU MOUNTAIN -->
+      <div class="item">
+        <div class="item-time">09:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Hutou Mountain Park</div>
+            <span class="tag map">Hike</span>
+          </div>
+          <div class="item-notes">Shaded forest trails & viewpoints.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Hutou+Mountain+Park+Taoyuan"
+               target="_blank">🌳 Hutou Mountain Park</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- LUNCH -->
+      <div class="item">
+        <div class="item-time">12:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Lunch in Daxi (Tofu Area)</div>
+            <span class="tag map">Food</span>
+          </div>
+          <div class="item-notes">Famous for Daxi tofu and snacks.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Daxi+Old+Street+Food"
+               target="_blank">🍱 Daxi Food Area</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAXI OLD STREET -->
+      <div class="item">
+        <div class="item-time">13:30</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Daxi Old Street (Quiet Alleys)</div>
+            <span class="tag map">Old town</span>
+          </div>
+          <div class="item-notes">Explore the older, less-crowded side alleys.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Daxi+Old+Street"
+               target="_blank">🧱 Daxi Old Street</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- CIHU PARK -->
+      <div class="item">
+        <div class="item-time">15:30</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Cihu Mausoleum Park</div>
+            <span class="tag map">Park</span>
+          </div>
+          <div class="item-notes">Lakeside walking trails, statue park, peaceful place.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Cihu+Mausoleum+Park"
+               target="_blank">🪵 Cihu Park</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ========================= -->
+<!--       DAY 6               -->
+<!-- ========================= -->
+
+<section class="day">
+  <div class="day-header">
+    <div class="day-header-main">
+      <div class="day-title">
+        Day 6 – Waterfalls & Trails
+        <span class="badge">Adventure</span>
+      </div>
+      <div class="day-sub">Nuannuan → Ruifang → Jinbaoli → Tianyuan</div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+
+  <div class="day-body">
+    <div class="day-body-inner">
+
+      <!-- NUANNUAN -->
+      <div class="item">
+        <div class="item-time">09:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Nuannuan Waterfall</div>
+            <span class="tag map">Waterfall</span>
+          </div>
+          <div class="item-notes">Short local forest walk to a quiet waterfall.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Nuannuan+Waterfall"
+               target="_blank">💧 Nuannuan Waterfall</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- RUIFANG -->
+      <div class="item">
+        <div class="item-time">12:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Lunch in Ruifang</div>
+            <span class="tag map">Food</span>
+          </div>
+          <div class="item-notes">Cheap and local eateries.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Ruifang+Taiwan+Food"
+               target="_blank">🍛 Ruifang Food</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- JINBAOLI -->
+      <div class="item">
+        <div class="item-time">13:30</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Jinbaoli Old Trail (Easy Section)</div>
+            <span class="tag map">Trail</span>
+          </div>
+          <div class="item-notes">Scenic mountain & ocean views.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Jinbaoli+Trail"
+               target="_blank">🥾 Jinbaoli Trail</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIANYUAN -->
+      <div class="item">
+        <div class="item-time">16:30</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Tianyuan Temple</div>
+            <span class="tag map">Temple</span>
+          </div>
+          <div class="item-notes">Quiet outside cherry blossom season.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Tianyuan+Temple"
+               target="_blank">🛕 Tianyuan Temple</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ========================= -->
+<!--       DAY 7               -->
+<!-- ========================= -->
+
+<section class="day">
+  <div class="day-header">
+    <div class="day-header-main">
+      <div class="day-title">
+        Day 7 – Art Village + Late Airport
+        <span class="badge">Last Day</span>
+      </div>
+      <div class="day-sub">Treasure Hill → Bottle Cap Factory → Jingmei → Airport</div>
+    </div>
+    <div class="chevron">›</div>
+  </div>
+
+  <div class="day-body">
+    <div class="day-body-inner">
+
+      <!-- TREASURE HILL -->
+      <div class="item">
+        <div class="item-time">09:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Treasure Hill Artist Village</div>
+            <span class="tag map">Art</span>
+          </div>
+          <div class="item-notes">Maze-like art village with murals and quiet corners.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Treasure+Hill+Artist+Village"
+               target="_blank">🎨 Treasure Hill</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTLE CAP FACTORY -->
+      <div class="item">
+        <div class="item-time">11:30</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Nangang Bottle Cap Factory</div>
+            <span class="tag map">Street Art</span>
+          </div>
+          <div class="item-notes">Graffiti, abandoned structures, creative spaces.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Nangang+Bottle+Cap+Factory"
+               target="_blank">🧴 Bottle Cap Factory</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- NANJICHANG -->
+      <div class="item">
+        <div class="item-time">14:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Nanjichang Market Lunch</div>
+            <span class="tag map">Food</span>
+          </div>
+          <div class="item-notes">Budget food stalls with authentic Taiwanese meals.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Nanjichang+Market"
+               target="_blank">🍜 Nanjichang Market</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- PACKING -->
+      <div class="item">
+        <div class="item-time">15:30</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Hotel – Pack & Rest</div>
+            <span class="tag">Rest</span>
+          </div>
+          <div class="item-notes">Prepare for late-night airport trip.</div>
+        </div>
+      </div>
+
+      <!-- JINGMEI -->
+      <div class="item">
+        <div class="item-time">17:30</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Jingmei Riverside Park</div>
+            <span class="tag map">Riverside</span>
+          </div>
+          <div class="item-notes">Peaceful sunset spot to end the trip.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Jingmei+Riverside+Park"
+               target="_blank">🌆 Jingmei Riverside</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- SHOPPING -->
+      <div class="item">
+        <div class="item-time">19:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Taipei City Mall</div>
+            <span class="tag map">Shopping</span>
+          </div>
+          <div class="item-notes">Underground mall, weather-proof.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Taipei+City+Mall"
+               target="_blank">🛍️ Taipei City Mall</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- AIRPORT BUS -->
+      <div class="item">
+        <div class="item-time">22:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Bus 1819 – Taipei → Airport</div>
+            <span class="tag map">Transit</span>
+          </div>
+          <div class="item-notes">24h airport bus from Taipei Main Station.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Taipei+Main+Station+Bus+1819"
+               target="_blank">🚌 Bus 1819 Stop</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- AIRPORT -->
+      <div class="item">
+        <div class="item-time">23:00–23:30</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Arrive – Taoyuan Airport (TPE)</div>
+            <span class="tag map">Check-in</span>
+          </div>
+          <div class="item-notes">Prepare for your 2AM flight.</div>
+          <div class="item-link">
+            <a href="https://www.google.com/maps/search/?api=1&query=Taoyuan+International+Airport"
+               target="_blank">✈️ Taoyuan Airport</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLIGHT -->
+      <div class="item">
+        <div class="item-time">02:00</div>
+        <div class="item-card">
+          <div class="item-title-row">
+            <div class="item-title">Flight Departs</div>
+            <span class="tag">End</span>
+          </div>
+          <div class="item-notes">Goodbye Taiwan 🌱</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<p class="footer-note">
+  Add this file to your phone home screen for fast access.<br>
+  <strong>Enjoy your Taiwan 2026 hidden gems adventure!</strong>
+</p>
+
+</div> <!-- END APP -->
+
+<!-- ========================= -->
+<!--   JAVASCRIPT (Accordion)  -->
+<!-- ========================= -->
+
+<script>
+document.querySelectorAll(".day").forEach((day, index) => {
+  const header = day.querySelector(".day-header");
+  const body = day.querySelector(".day-body");
+  const chevron = day.querySelector(".chevron");
+
+  if (index === 0) {
+    body.style.maxHeight = body.scrollHeight + "px";
+    chevron.classList.add("open");
+  }
+
+  header.addEventListener("click", () => {
+    const isOpen = chevron.classList.contains("open");
+
+    if (isOpen) {
+      body.style.maxHeight = "0px";
+      chevron.classList.remove("open");
+    } else {
+      body.style.maxHeight = body.scrollHeight + "px";
+      chevron.classList.add("open");
+    }
+  });
+});
+</script>
+
+</body>
+</html>
